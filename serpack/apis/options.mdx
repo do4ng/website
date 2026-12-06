@@ -33,10 +33,34 @@ export default <import('serpack').Options>{
 
 <Box type="tip">Refer [serpack/runtime](/serpack/runtime).</Box>
 
-## parserOptions
+## swcOptions
 
-- **Description**: Configuration options for the Acorn parser.
+- **Description**: Custom configuration options passed to `@swc/core`.
 - **Default**: `{}`
+
+## minify
+
+- **Description**: Enables SWC code compression and mangling.
+- **Default**: `false`
+
+## concurrency
+
+- **Description**: Maximum number of modules processed concurrently during transpilation.
+- **Default**: `Math.max(4, os.cpus().length)`
+
+## sourcemap
+
+- **Description**: Enables sourcemap generation (`true`, `'external'`, `'inline'`, `'hidden'`, or `false`).
+- **Default**: `false`
+
+<Box type="tip">Refer [Sourcemap](/serpack/sourcemap).</Box>
+
+## sideEffects
+
+- **Description**: Enables pruning of unused pure imports and side-effect-free modules (`boolean | SideEffectsOptions`).
+- **Default**: `false`
+
+<Box type="tip">Refer [SideEffects](/serpack/side-effects).</Box>
 
 ## globals
 

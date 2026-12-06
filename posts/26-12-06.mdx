@@ -1,0 +1,64 @@
+Serpack 0.2 has been released!
+
+This update goes beyond simply adding new features. We have made significant improvements to Serpack's overall compilation architecture, with major changes to compilation performance, plugin execution, and source map handling.
+
+You can install the latest version of Serpack using the following command:
+
+```bash
+npm i --save-dev serpack@latest
+```
+
+## Performance Improvements
+
+First, compilation performance has been significantly improved.
+
+When building the Serpack core package with the previous version, v0.1.36, compilation took approximately `46ms`. With the new v0.2 release, this has been reduced to approximately `21ms`.
+
+> Based on 100 runs. Results may vary depending on the execution environment and cache state.
+
+---
+
+Previously, unnecessary operations occurred during module resolution and compilation. In this update, we have separated dependency graph traversal from the actual transpilation process.
+
+This allows multiple modules to be traversed concurrently while applying concurrency limits to SWC transpilation for more efficient processing.
+
+We have also introduced several additional optimizations:
+
+- Pre-merged SWC configurations by language, eliminating unnecessary configuration merging for each module.
+- Caching module resolution results and `package.json` lookup results.
+- Optimized Node.js built-in module detection.
+- Removed unnecessary AST parsing and code generation after SWC compilation.
+- Updated core dependencies (`@swc/core`, `oxc-*`).
+
+## Changes to AST-Based Plugin Execution
+
+The plugin execution model has also undergone significant changes.
+
+In previous versions of Serpack, plugins operated on JavaScript source code that had already been compiled through SWC. Starting with v0.2, plugins now operate directly on the original TypeScript/JavaScript source code.
+
+We have also added support for modifying source code using `MagicString`. Both `modifier.caller` and `plugin.onCompile` now operate on the original source.
+
+Additionally, `onLoad` is now executed only once per module. You can directly modify a module's source by returning either `{ code }` or `{ source }`.
+
+## Source Map Improvements
+
+Source map support is now fully implemented!
+
+- `true`: Generates an external source map.
+- `'inline'`: Generates an inline source map.
+- `'external'`: Generates an external source map.
+- `'hidden'`: Generates a source map file without adding a source map reference comment.
+
+CLI support for source maps has also been improved. Furthermore, when source maps are disabled, Serpack no longer incurs additional overhead from source map processing.
+
+## CLI Improvements
+
+You can now pass the `--dev` flag to automatically re-execute TypeScript files whenever changes are detected!
+
+Think of it as something similar to nodemon.
+
+## Final Thoughts
+
+Although [zely](/), the project that originally motivated the development of Serpack, is no longer being actively updated, I plan to continue improving Serpack and making extensive use of it in my personal projects.
+
+> As a side note, I had a lot of fun working on this release. By making extensive use of AI, I was finally able to implement ideas and tackle tasks that I had previously considered too tedious or overwhelming to even attempt, despite having plenty of ideas in mind.

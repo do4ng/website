@@ -1,13 +1,13 @@
-Modifier is a function that helps to easily modify low-level AST.
+Modifier is a function that helps to easily modify low-level AST on the original TypeScript/JavaScript source (parsed by `oxc-parser`) before SWC transpilation.
 
-> Currently supported types: `callee`.
+> Currently supported types: `caller`.
 
 ```ts
-export default <import('serpack').Options>{
+export default <import("serpack").Options>{
   compilerOptions: {
     modifier: {
-      caller(node) {
-        // do something
+      caller(node, parent, ctx) {
+        // Runs on original TS/JS CallExpression nodes
         return node;
       },
     },

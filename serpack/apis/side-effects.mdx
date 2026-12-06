@@ -1,0 +1,39 @@
+Serpack supports pruning unused imports and side-effect-only modules (`import './pure'`) when the target module is side-effect-free.
+
+## Usage
+
+```ts [title=".serpackrc.ts"]
+export default <import('serpack').Options>{
+  compilerOptions: {
+    sideEffects: true,
+  },
+};
+```
+
+You can also pass `--side-effects` on the CLI:
+
+```bash
+npx serpack ./index.ts --side-effects
+```
+
+## Options
+
+Pass a `SideEffectsOptions` object for finer control:
+
+```ts
+compile('src/index.ts', {
+  sideEffects: {
+    packageJson: true,
+    unusedImports: true,
+    analyzeAst: true,
+    hasSideEffects(filename) {
+      if (filename.endsWith('.css')) return true;
+    },
+  },
+});
+```
+
+- **`packageJson`** (default: `true`): Respects the nearest `package.json` `"sideEffects"` field (`false`, `true`, or glob pattern array such as `["./side-effect.ts"]`).
+- **`unusedImports`** (default: `true`): Prunes side-effect-only imports and imports whose bindings are unused at runtime when the target module is pure.
+- **`analyzeAst`** (default: `false`, or `true` when `sideEffects: true`): Inspects top-level AST statements (including `/*#__PURE__*/` annotations) to detect pure modules when `package.json` does not specify `"sideEffects"`.
+- **`hasSideEffects`**: Optional predicate returning `true` (has side effects), `false` (pure), or `undefined` to fall back to built-in checks.

@@ -20,8 +20,7 @@ Therefore, developing a custom bundler, serpack, tailored specifically for Zely,
 
 ## How Does It Work?
 
-The core mechanism of serpack is straightforward. When serpack compiles a TypeScript or JavaScript file, it first uses [SWC](https://swc.rs) to transform all files into JavaScript. Then, it analyzes the compiled output to apply features like plugins and [modifiers](/serpack/modifier).
-Finally, it bundles multiple files into a single output using Serpack's built-in bundling system. That's all.
+When serpack compiles a TypeScript or JavaScript project, it first parses the original source with `oxc-parser` to discover dependencies concurrently and apply plugins and [modifiers](/serpack/modifier) directly on the original TS/JS code. Next, it assigns deterministic module IDs, transpiles modules in parallel with [SWC](https://swc.rs), and bundles them together with end-to-end remapped sourcemaps.
 
 ## Getting Started
 
@@ -41,7 +40,7 @@ npx zely dev --serpack # or npx zely-cli dev --serpack
 <TabItem id="zely.config.ts">
 
 ```ts
-import { defineConfig } from 'zely';
+import { defineConfig } from "zely";
 
 export default defineConfig({
   experimental: {
@@ -56,7 +55,7 @@ export default defineConfig({
 <TabItem id="zely.config.js">
 
 ```js
-const { defineConfig } = require('zely');
+const { defineConfig } = require("zely");
 
 module.exports = defineConfig({
   experimental: {

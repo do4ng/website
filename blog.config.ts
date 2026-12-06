@@ -29,6 +29,12 @@ export type Post = BlogPost;
 
 const blogPosts: BlogPost[] = [
   {
+    title: "Serpack v0.2",
+    date: "26-12-06",
+    description: "Introducing new improvements and updates in Serpack v0.2.",
+    category: "Release",
+  },
+  {
     title: "Introduce new framework",
     date: "25-10-30",
     description:

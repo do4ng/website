@@ -1,25 +1,29 @@
-<Box type="warning">🚧 The sourcemap generation is still under development.</Box>
+Serpack generates v3 sourcemaps that chain source-level edits (`modifier`, `onCompile`), SWC transpilation, JSON modules, and final bundle offsets back to the original TypeScript/JavaScript source.
 
 ```ts
 compile('src/index.ts', {
-  sourcemap: true,
+  sourcemap: true, // true | 'external' | 'inline' | 'hidden'
   sourcemapOptions: {
     sourcemapRoot: process.cwd(),
   },
 });
 ```
 
-Set `sourcemap` to `true` to enable source map generation.
+- `true` / `'external'`: Returns `map` and appends `//# sourceMappingURL=...` when written via CLI.
+- `'inline'`: Embeds a base64 `data:` sourcemap URL directly in `code`.
+- `'hidden'`: Generates `map` without appending a `//# sourceMappingURL=` comment.
 
-Sourcemap generator converts the paths in the source map from absolute to relative based on `sourcemapOptions.sourcemapRoot` (default: `process.cwd()`).
+When `sourcemapOptions.sourcemapRoot` is provided, `sources` entries are normalized relative to that root directory.
 
 ## CLI
 
 ```bash
 npx serpack ./index.ts --sourcemap=true
+npx serpack ./index.ts --sourcemap=inline
+npx serpack ./index.ts --sourcemap=hidden
 ```
 
-Or, if you want to specify the sourcemap path directly:
+Or specify the output `.map` file path directly:
 
 ```bash
 npx serpack ./index.ts --sourcemap=index.js.map

@@ -1,5 +1,3 @@
-<Box type="warning">🚧 The sourcemap generation is still under development.</Box>
-
 ## Compile
 
 Compile a TypeScript or Javascript file in a executable code.
@@ -10,7 +8,7 @@ declare function compile(
   compilerOptions?: CompilerOptions,
 ): Promise<{
   code: string;
-  map: string;
+  map: string | null;
 }>;
 ```
 

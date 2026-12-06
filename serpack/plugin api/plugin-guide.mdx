@@ -7,7 +7,7 @@ You can use the plugin feature to extend the compiler.
 ## Usage
 
 ```ts
-export default <import('serpack').Options>{
+export default <import("serpack").Options>{
   compilerOptions: {
     plugins: [yourPlugin()],
   },
@@ -22,15 +22,22 @@ export interface Plugin {
 
   onSetup?(compilerOptions: CompilerOptions): CompilerOptions | void;
 
-  onLoad?(context: PluginContext): void;
+  onResolve?(context: PluginContextOnResolve): string | void;
+
+  onLoad?(
+    context: PluginContext,
+  ): Promisable<{ code?: string; source?: string } | void>;
 
   onCompile?(
     context: PluginContextOnCompile,
-  ): CompilerOutput<{ code: string; map?: any }>;
+  ): Promisable<CompilerOutput<{ code?: string; map?: unknown }>>;
 
-  onBundle?(): CompilerOutput<void>;
+  onBundle?(): Promisable<CompilerOutput<void>>;
 }
 ```
+
+- `onLoad` runs once per resolved module and can optionally override the loaded source.
+- `onCompile` receives `s` (`MagicString`) and `ast` (`oxc-parser` `Program`) for the original TypeScript/JavaScript source before SWC transpilation.
 
 ## Plugin Example
 
@@ -38,12 +45,10 @@ https://github.com/do4ng/serpack/tree/main/fixtures/plugin
 
 ## Execution Order
 
-- 1.  setup compiler
-- 2.  run `plugin.onSetup`
-- ...
-- 3.  load module
-- 4.  run `plugin.onLoad`
-- 5.  load & compile module // ==> output
-- 6.  run `plugin.onCompile` // Loop
-- ...
-- 7.  run `plugin.onBundle`
+1. Setup compiler & run `plugin.onSetup`
+2. Concurrent graph discovery:
+   - `plugin.onResolve`
+   - `plugin.onLoad` (once per resolved module)
+   - `oxc-parser` analysis, `modifier.caller`, and `plugin.onCompile` on original TS/JS
+3. Deterministic module ID assignment & concurrent SWC transpilation + sourcemap composition
+4. `plugin.onBundle` & final bundle emission
